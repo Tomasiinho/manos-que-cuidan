@@ -79,7 +79,8 @@ CREATE TABLE detalle_pedido (
 INSERT INTO permiso (codigo, descripcion) VALUES
   ('USUARIOS_GESTIONAR', 'Gestionar usuarios'),
   ('ROLES_GESTIONAR',    'Gestionar roles y permisos'),
-  ('PEDIDOS_REGISTRAR',  'Registrar pedidos');
+  ('PEDIDOS_REGISTRAR',  'Registrar pedidos'),
+  ('CATEGORIAS_GESTIONAR', 'Gestionar Categorias');
 
 INSERT INTO rol (nombre, descripcion) VALUES
   ('ADMIN',      'Administradora del sistema'),

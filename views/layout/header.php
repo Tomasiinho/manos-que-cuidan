@@ -13,7 +13,7 @@
         <a href="<?= url('usuario') ?>">Usuarios</a>
     <?php endif; ?>
     <?php if (puede('CATEGORIAS_GESTIONAR')): ?>
-    <a href="<?= e(url('categoria')) ?>">Categorias</a>
+        <a href="<?= e(url('categoria')) ?>">Categorías</a>
     <?php endif; ?>
     <?php if (puede('ROLES_GESTIONAR')): ?>
         <a href="<?= url('rol') ?>">Roles</a>
