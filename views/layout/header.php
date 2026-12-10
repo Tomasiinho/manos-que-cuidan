@@ -12,6 +12,9 @@
     <?php if (puede('USUARIOS_GESTIONAR')): ?>
         <a href="<?= url('usuario') ?>">Usuarios</a>
     <?php endif; ?>
+    <?php if (puede('CATEGORIAS_GESTIONAR')): ?>
+    <a href="<?= e(url('categoria')) ?>">Categorias</a>
+    <?php endif; ?>
     <?php if (puede('ROLES_GESTIONAR')): ?>
         <a href="<?= url('rol') ?>">Roles</a>
     <?php endif; ?>

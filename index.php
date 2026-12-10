@@ -33,12 +33,18 @@ $rutas = [
     'home'    => 'HomeController',
     'usuario' => 'UsuarioController',
     'rol'     => 'RolController',
+    'categoria' => 'CategoriaController',
 ];
 
 $c = $_GET['c'] ?? 'home';
 $a = $_GET['a'] ?? 'index';
 
-if (!isset($rutas[$c]) || $a === '' || $a[0] === '_') {
+if (
+    !is_string($c) || !is_string($a)
+    || !isset($rutas[$c]) || $a === '' || $a[0] === '_'
+    || ($c === 'categoria'
+        && !in_array($a, ['index', 'form', 'guardar', 'eliminar'], true))
+) {
     http_response_code(404);
     exit('Página no encontrada');
 }
