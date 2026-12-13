@@ -26,3 +26,9 @@ form.en-linea { display: inline; }
 .alerta.error { background: #fbe4e4; color: #8a1f1f; }
 body.login { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
 body.login .tarjeta { width: 100%; }
+.presentacion { text-align: center; padding: 3rem 1rem; }
+.presentacion .lema { font-size: 1.2rem; }
+.boton { display: inline-block; padding: .6rem 1.2rem; background: #7a4b8c; color: #fff; border-radius: 6px; text-decoration: none; }
+.bloque { max-width: 800px; margin: 2rem auto; }
+.tarjetas { display: flex; flex-wrap: wrap; gap: 1rem; }
+.tarjeta { flex: 1 1 160px; padding: 1rem; border: 1px solid #ddd; border-radius: 6px; }

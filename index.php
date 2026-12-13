@@ -1,5 +1,8 @@
 <?php
 session_start();
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
 require_once __DIR__ . '/config/config.php';
 
 // Carga automática de clases desde core/, models/ y controllers/
@@ -30,13 +33,19 @@ function puede($codigo)   // ¿el usuario actual tiene este permiso?
 // --- Enrutamiento: index.php?c=usuario&a=form ---
 $rutas = [
     'auth'    => 'AuthController',
+    'inicio' => 'InicioController',
     'home'    => 'HomeController',
     'usuario' => 'UsuarioController',
     'rol'     => 'RolController',
     'categoria' => 'CategoriaController',
+    'producto' => 'ProductoController',
+    'socia' => 'SociaController',
+    'catalogo' => 'CatalogoController',
+    'cuenta' => 'CuentaController',
+    
 ];
 
-$c = $_GET['c'] ?? 'home';
+$c = $_GET['c'] ?? 'inicio';
 $a = $_GET['a'] ?? 'index';
 
 if (
