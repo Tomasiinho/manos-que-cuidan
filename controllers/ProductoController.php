@@ -4,6 +4,7 @@ class ProductoController extends Controller
 {
     private Producto $modelo;
     private Categoria $categorias;
+    private ?int $soloSocia = null;   // null = ve todos los productos
 
     public function __construct()
     {
@@ -12,12 +13,21 @@ class ProductoController extends Controller
         $pdo = Database::getInstancia()->getConexion();
         $this->modelo = new Producto($pdo);
         $this->categorias = new Categoria($pdo);
+
+        if (!puede('SOCIAS_GESTIONAR')) {
+            $this->soloSocia = $this->modelo->idSociaDeUsuario((int) $_SESSION['usuario']['id']);
+
+            if ($this->soloSocia === null) {
+                http_response_code(403);
+                exit('Tu cuenta no está vinculada a una ficha de socia. Pide a la administración que la vincule.');
+            }
+        }
     }
 
     public function index()
     {
         $this->render('productos/index', [
-            'productos' => $this->modelo->listar(),
+            'productos' => $this->modelo->listar($this->soloSocia),
             'csrf' => $this->token(),
         ]);
     }
@@ -31,7 +41,7 @@ class ProductoController extends Controller
                 'options' => ['min_range' => 1],
             ]);
 
-            if ($id === false || !($producto = $this->modelo->buscar($id))) {
+            if ($id === false || !($producto = $this->buscarPropio($id))) {
                 http_response_code(404);
                 exit('Producto no encontrado.');
             }
@@ -46,7 +56,7 @@ class ProductoController extends Controller
 
         $id = $this->idPost(0);
 
-        if ($id > 0 && !$this->modelo->buscar($id)) {
+        if ($id > 0 && !$this->buscarPropio($id)) {
             http_response_code(404);
             exit('Producto no encontrado.');
         }
@@ -57,7 +67,7 @@ class ProductoController extends Controller
             'precio' => str_replace(',', '.', $this->texto('precio')),
             'stock' => $this->texto('stock'),
             'id_categoria' => $this->texto('id_categoria'),
-            'id_socia' => $this->texto('id_socia'),
+            'id_socia' => $this->soloSocia !== null ? (string) $this->soloSocia : $this->texto('id_socia'),
         ];
 
         $errores = [];
@@ -137,7 +147,7 @@ class ProductoController extends Controller
         $this->validarPost();
         $id = $this->idPost(1);
 
-        if (!$this->modelo->buscar($id)) {
+        if (!$this->buscarPropio($id)) {
             http_response_code(404);
             exit('Producto no encontrado.');
         }
@@ -161,7 +171,7 @@ class ProductoController extends Controller
         $this->render('productos/form', [
             'producto' => $producto,
             'categorias' => $this->categorias->listar(),
-            'socias' => $this->modelo->socias(),
+            'socias' => $this->modelo->socias($this->soloSocia),
             'errores' => $errores,
             'csrf' => $this->token(),
         ]);
@@ -172,6 +182,17 @@ class ProductoController extends Controller
         return is_string($_POST[$campo] ?? null) ? trim($_POST[$campo]) : '';
     }
 
+        private function buscarPropio(int $id): ?array
+    {
+        $p = $this->modelo->buscar($id);
+
+        if ($p && $this->soloSocia !== null && (int) $p['id_socia'] !== $this->soloSocia) {
+            return null;
+        }
+
+        return $p;
+    }
+    
     private function token(): string
     {
         return $_SESSION['csrf_producto'] ??= bin2hex(random_bytes(32));

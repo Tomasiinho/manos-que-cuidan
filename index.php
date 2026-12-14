@@ -42,7 +42,8 @@ $rutas = [
     'socia' => 'SociaController',
     'catalogo' => 'CatalogoController',
     'cuenta' => 'CuentaController',
-    
+    'pedido' => 'PedidoController',
+    'solicitud' => 'SolicitudController',
 ];
 
 $c = $_GET['c'] ?? 'inicio';

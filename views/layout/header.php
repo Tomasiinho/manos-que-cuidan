@@ -32,10 +32,19 @@
     <?php endif; ?>
     <?php if (puede('SOCIAS_GESTIONAR')): ?>
         <a href="<?= e(url('socia')) ?>">Socias</a>
+        <a href="<?= e(url('solicitud')) ?>">Solicitudes</a>
+    <?php endif; ?>
+    <?php if (puede('PEDIDOS_VER')): ?>
+        <a href="<?= e(url('pedido', 'todos')) ?>">Pedidos</a>
+    <?php endif; ?>
+    <?php if ($sesion): ?>
+        <a href="<?= e(url('pedido')) ?>">Comprar</a>
+        <a href="<?= e(url('pedido', 'carrito')) ?>">Carrito</a>
+        <a href="<?= e(url('pedido', 'historial')) ?>">Mis pedidos</a>
     <?php endif; ?>
     <span class="derecha">
         <?php if ($sesion): ?>
-            <?= e($sesion['nombre']) ?> ·
+            <a href="<?= e(url('cuenta')) ?>"><?= e($sesion['nombre']) ?></a> ·
             <a href="<?= url('auth', 'logout') ?>">Cerrar sesión</a>
         <?php else: ?>
             <a href="<?= e(url('auth', 'login')) ?>">Iniciar sesión</a>

@@ -9,22 +9,40 @@ class Producto
         $this->pdo = $pdo;
     }
 
-    public function listar(): array
+        public function listar(?int $idSocia = null): array
     {
         $sql = 'SELECT p.*, c.nombre AS categoria, s.nombre AS socia
                 FROM producto p
                 JOIN categoria c ON c.id_categoria = p.id_categoria
-                LEFT JOIN socia s ON s.id_socia = p.id_socia
-                ORDER BY p.nombre';
+                LEFT JOIN socia s ON s.id_socia = p.id_socia'
+             . ($idSocia !== null ? ' WHERE p.id_socia = ?' : '')
+             . ' ORDER BY p.nombre';
 
-        return $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        $st = $this->pdo->prepare($sql);
+        $st->execute($idSocia !== null ? [$idSocia] : []);
+
+        return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function socias(): array
+    public function socias(?int $idSocia = null): array
     {
-        return $this->pdo
-            ->query('SELECT id_socia, nombre FROM socia ORDER BY nombre')
-            ->fetchAll(PDO::FETCH_ASSOC);
+        $sql = 'SELECT id_socia, nombre FROM socia'
+             . ($idSocia !== null ? ' WHERE id_socia = ?' : '')
+             . ' ORDER BY nombre';
+
+        $st = $this->pdo->prepare($sql);
+        $st->execute($idSocia !== null ? [$idSocia] : []);
+
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function idSociaDeUsuario(int $idUsuario): ?int
+    {
+        $st = $this->pdo->prepare('SELECT id_socia FROM socia WHERE id_usuario = ?');
+        $st->execute([$idUsuario]);
+        $id = $st->fetchColumn();
+
+        return $id === false ? null : (int) $id;
     }
 
     public function buscar(int $id): ?array

@@ -53,17 +53,30 @@ class Cuenta
 
     public function actualizar(int $id, string $nombre, string $email, ?string $hash): void
     {
-        if ($hash === null) {
-            $st = $this->pdo->prepare(
-                'UPDATE usuario SET nombre = ?, email = ? WHERE id_usuario = ?'
-            );
-            $st->execute([$nombre, $email, $id]);
-        } else {
-            $st = $this->pdo->prepare(
-                'UPDATE usuario SET nombre = ?, email = ?, password_hash = ?
-                 WHERE id_usuario = ?'
-            );
-            $st->execute([$nombre, $email, $hash, $id]);
+        $this->pdo->beginTransaction();
+
+        try {
+            if ($hash === null) {
+                $st = $this->pdo->prepare(
+                    'UPDATE usuario SET nombre = ?, email = ? WHERE id_usuario = ?'
+                );
+                $st->execute([$nombre, $email, $id]);
+            } else {
+                $st = $this->pdo->prepare(
+                    'UPDATE usuario SET nombre = ?, email = ?, password_hash = ?
+                     WHERE id_usuario = ?'
+                );
+                $st->execute([$nombre, $email, $hash, $id]);
+            }
+
+            // Si la cuenta pertenece a una socia, su nombre cambia también en las listas
+            $st = $this->pdo->prepare('UPDATE socia SET nombre = ? WHERE id_usuario = ?');
+            $st->execute([$nombre, $id]);
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
         }
     }
 
